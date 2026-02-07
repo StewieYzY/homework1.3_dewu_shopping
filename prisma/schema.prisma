@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  userUserId String   @unique
+  phone      String   @unique
+  nickname   String
+  avatar     String?
+  address    String?
+  createdAt  DateTime @default(now())
+  cartItems  CartItem[]
+  orders     Order[]
+
+  @@index([phone])
+  @@index([userUserId])
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  id                String    @id @default(cuid())
+  name              String
+  price             Float
+  categoryId        String
+  category          Category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  stock             Int
+  carouselImages    String
+  descriptionImages String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  cartItems         CartItem[]
+  orderItems        OrderItem[]
+
+  @@index([categoryId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  orderNo      String      @unique
+  userId       String
+  user         User        @relation(fields: [userId], references: [id])
+  totalAmount  Float
+  status       String
+  createdAt    DateTime    @default(now())
+  orderItems   OrderItem[]
+
+  @@index([userId])
+  @@index([orderNo])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product? @relation(fields: [productId], references: [id])
+  productName String
+  price       Float
+  quantity    Int
+  amount      Float
+
+  @@index([orderId])
+}
