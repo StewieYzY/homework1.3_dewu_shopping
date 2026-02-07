@@ -45,9 +45,8 @@
 
 1. **克隆仓库**
    ```bash
-   git clone https://github.com/<你的用户名>/<仓库名>.git
+   git clone https://github.com/StewieYzY/homework1.3_dewu_shopping.git
    ```
-   （将 `<你的用户名>/<仓库名>` 替换为你的 GitHub 仓库地址）
 
 2. **进入项目目录**
    ```bash
